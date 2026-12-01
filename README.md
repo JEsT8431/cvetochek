@@ -1,62 +1,55 @@
 #include <stdio.h>
 #include <math.h>
 
-#define N 100
-
-// Функция 8-го варианта: y = x^3 + 3x^2 - 3sin(x)
 double f(double x) {
     return x * x * x + 3 * x * x - 3 * sin(x);
 }
 
 int main() {
-    double A[N];
+    double a = 0.0;
+    double b = 2.0;
+    double h, x, y;
     
-    // Интервал из 8-го варианта
-    double a = 0.0; 
-    double b = 2.0; 
-    
-    // Вычисляем шаг для 100 элементов
-    double step = (b - a) / (N - 1);
-    double x = a;
+    double min_y = 0, max_y = 0;
+    double min_x = 0, max_x = 0;
+    int is_first = 1;
 
-    // 1. Заполняем массив
-    for (int i = 0; i < N; i++) {
-        A[i] = f(x);
-        x += step;
+    printf("Введите шаг h: ");
+    scanf("%lf", &h);
+
+    if (h <= 0) {
+        printf("Ошибка: шаг должен быть положительным.\n");
+        return 1;
     }
 
-    // Переменные для подсчета
-    double sum_pos = 0.0;
-    double sum_neg = 0.0;
-    int count_pos = 0;
-    int count_neg = 0;
+    printf("\n   x          y\n");
+    printf("---------------------\n");
 
-    // 2. Обрабатываем массив
-    for (int i = 0; i < N; i++) {
-        if (A[i] > 0) {
-            sum_pos += A[i];
-            count_pos++;
-        } else if (A[i] < 0) {
-            sum_neg += A[i];
-            count_neg++;
+    for (x = a; x <= b + h / 2.0; x += h) {
+        if (x > b + h / 2.0) break;
+        
+        y = f(x);
+
+        printf("%6.2lf     %6.4lf\n", x, y);
+
+        if (is_first) {
+            min_y = y; max_y = y;
+            min_x = x; max_x = x;
+            is_first = 0;
+        } else {
+            if (y < min_y) {
+                min_y = y;
+                min_x = x;
+            }
+            if (y > max_y) {
+                max_y = y;
+                max_x = x;
+            }
         }
     }
 
-    // Вычисляем среднее значение
-    double average_pos = 0.0;
-    if (count_pos > 0) {
-        average_pos = sum_pos / count_pos;
-    }
-
-    // 3. Выводим результаты в виде строки
-    printf("Имя массива: A\n");
-    printf("Накопленное значение (положительные): %.4lf\n", sum_pos);
-    printf("Накопленное значение (отрицательные): %.4lf\n", sum_neg);
-    printf("Число положительных элементов: %d\n", count_pos);
-    printf("Число отрицательных элементов: %d\n", count_neg);
-    
-    // ВОТ ОНО - СРЕДНЕЕ ЗНАЧЕНИЕ
-    printf("Среднее значение положительных: %.4lf\n", average_pos);
+    printf("\nМинимум:  y = %.4lf при x = %.4lf\n", min_y, min_x);
+    printf("Максимум: y = %.4lf при x = %.4lf\n", max_y, max_x);
 
     return 0;
 }
